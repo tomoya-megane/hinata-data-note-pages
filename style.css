@@ -1,0 +1,346 @@
+/* 全ページ共通の見た目。色はここの変数を変えると全ページで変わる */
+/* 空（上の淡い空色）と日なた（黄色）を、全ページで同じ形で使う。図の地の色と文字の色は pages.py の SURFACE と CHART_BASE に同じ値を書いてある */
+:root {
+  --bg: #f3f9fd;
+  --surface: #ffffff;
+  --border: #d5e3ee;
+  --text: #1c2b3f;
+  --muted: #5c6b80;
+  /* 押せる部品とリンクの色。白い文字を載せても読める濃さの空色 */
+  --accent: #0f7dbd;
+  --on-accent: #ffffff;
+  /* 飾りに使う明るい空色と、ひなたの黄色。文字には使わない */
+  --sky: #7ccbee;
+  --sun: #ffd95a;
+  --radius: 14px;
+  /* 図の箱とカードの角。小さい部品より少し丸くする */
+  --radius-lg: 18px;
+  --shadow: 0 1px 2px rgb(28 43 63 / 4%), 0 6px 20px rgb(28 43 63 / 5%);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+/* どのページも、上から空色が薄くなっていく地にする。入口のぼかしを画面の端まで敷くので、横にはみ出したぶんは切る */
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #dff1fb 0, var(--bg) 24rem) no-repeat, var(--bg);
+  overflow-x: clip;
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); }
+/* キーボードで選んだ部品に枠を出す。マウスで押したときは出ない */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 押せる部品（タブ、月のボタン、凡例、プルダウン）は、高さ、角の丸さ、選んだときの色を 1 つにそろえる */
+.tabs button, .toolbar .row > button, .jumps a, .legend button, .toolbar select {
+  font: inherit; font-size: .88rem; line-height: 1.5; cursor: pointer;
+  padding: .25rem .9rem; border-radius: 999px;
+  background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+  text-decoration: none; white-space: nowrap;
+  transition: color .12s, border-color .12s, background .12s;
+}
+.toolbar select { color: var(--text); padding-right: .6rem; }
+.tabs button:hover, .toolbar .row > button:hover, .jumps a:hover, .legend button:hover, .toolbar select:hover {
+  color: var(--text); border-color: var(--sky);
+}
+.tabs button[aria-pressed="true"], .toolbar .row > button[aria-pressed="true"],
+.legend button[aria-pressed="true"], .jumps a.on {
+  color: var(--on-accent); background: var(--accent); border-color: var(--accent); font-weight: 600;
+}
+.toolbar .row > button:disabled { opacity: .35; cursor: default; }
+
+/* 上部のナビゲーション */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 1.5rem;
+  height: 3.25rem; padding: 0 1.25rem;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto; white-space: nowrap;
+}
+.brand { display: inline-flex; align-items: center; font-weight: 800; color: var(--text); text-decoration: none; letter-spacing: .02em; }
+.brand span { color: var(--accent); }
+/* ロゴの前に、日なたを表す黄色の丸を置く */
+.brand::before {
+  content: ""; width: .95rem; height: .95rem; border-radius: 50%; flex: none; margin-right: .55rem;
+  background: radial-gradient(circle at 35% 35%, #fff6c2, var(--sun) 55%, #f2b600);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sun) 28%, transparent);
+}
+.top nav { display: flex; gap: .25rem; }
+.top nav a {
+  padding: .3rem .8rem; border-radius: 999px;
+  color: var(--muted); text-decoration: none; font-size: .9rem;
+}
+.top nav a:hover { color: var(--text); background: var(--bg); }
+.top nav a.on { color: var(--on-accent); background: var(--accent); font-weight: 600; }
+
+main { max-width: 76rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.3; margin: 0 0 .5rem; letter-spacing: .01em; }
+/* ページの見出しの下に、空色から黄色へ変わる短い線を引く */
+main > h1 { position: relative; padding-bottom: .7rem; margin-bottom: 1.4rem; font-weight: 800; }
+main > h1::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 3.2rem; height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--sky) 60%, var(--sun));
+}
+h2 { font-size: 1.15rem; margin: 2.5rem 0 .75rem; }
+.lead { color: var(--muted); margin: 0 0 1.75rem; }
+.panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1rem; overflow: hidden; box-shadow: var(--shadow);
+}
+
+/* 活動数の推移の、月ごとと年ごとの切り替え */
+.tabs { display: flex; gap: .4rem; margin: 0 0 .9rem; }
+.tabs.cats, .tabs.years { flex-wrap: wrap; }
+/* 図の箱の中の小さいボタンの行（年、全員の線の出し入れ）は、同じ大きさにそろえる */
+.tabs.years { margin: .25rem .25rem .6rem; }
+.tabs.lines { margin: .25rem .25rem .2rem; }
+.tabs.years button, .tabs.lines button { padding: .1rem .75rem; font-size: .82rem; }
+
+/* 入口のページ。空色と、ひなたの黄色をぼかして敷く。ぼかしは本文の幅で切らずに、画面の端まで広げる */
+.hero {
+  margin: -2rem calc(50% - 50vw) 1.5rem; padding: 2.75rem calc(50vw - 50%) 0;
+  background:
+    radial-gradient(60rem 22rem at 12% 0%, color-mix(in srgb, var(--sky) 45%, transparent), transparent 70%),
+    radial-gradient(36rem 18rem at 92% 6%, color-mix(in srgb, var(--sun) 40%, transparent), transparent 70%);
+}
+.hero > * { max-width: 73.5rem; margin-left: auto; margin-right: auto; }
+.hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); font-weight: 800; letter-spacing: .02em; line-height: 1.25; }
+.hero .lead { font-size: 1.05rem; margin-bottom: 0; }
+.badge {
+  display: inline-block; padding: .1rem .7rem; margin-bottom: 1rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+  color: var(--muted); font-size: .8rem;
+}
+/* 数字は 1 本の帯に並べる。数字の右に名前を置き、入りきらなければ帯の中で折り返す */
+.stats {
+  display: flex; flex-wrap: wrap; gap: .5rem 2rem; width: fit-content; max-width: 100%;
+  margin-top: 1.25rem; padding: .7rem 1.4rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 85%, transparent); border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+/* 帯は中身の幅に縮むので、中央に寄せずに、見出しと同じ左の位置に置く */
+.hero > .stats { margin-left: max(0px, calc((100% - 73.5rem) / 2)); margin-right: auto; }
+.stats > div { display: flex; align-items: baseline; gap: .4rem; }
+.stats b {
+  font-size: 1.5rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums;
+  background: linear-gradient(120deg, #0a5f96, #2ea3df); -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.stats span { color: var(--muted); font-size: .85rem; }
+/* 5 枚のカードが 1 行に並ぶ幅にする */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 1rem; }
+.card {
+  display: block; position: relative; overflow: hidden; padding: 1.5rem 1.35rem 1.35rem; border-radius: var(--radius-lg);
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+  color: var(--text); text-decoration: none;
+  transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+/* カードの上の辺に、空色から黄色へ変わる線を引く */
+.card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--sky), var(--sun)); }
+.card:hover { transform: translateY(-3px); border-color: var(--sky); box-shadow: 0 12px 32px rgb(15 125 189 / 16%); }
+.card b { display: block; font-size: 1.15rem; margin-bottom: .25rem; }
+.card b::after { content: " →"; color: var(--accent); }
+.card span { color: var(--muted); font-size: .9rem; line-height: 1.6; display: block; }
+.prose li { margin: .4rem 0; }
+footer {
+  max-width: 76rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem;
+  border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem;
+  text-align: center; line-height: 1.9;
+}
+
+/* スケジュールとブログの時間帯の、上に貼り付く操作の帯 */
+.toolbar {
+  position: sticky; top: 3.25rem; z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem;
+  margin: 0 -1.25rem 1.5rem; padding: .7rem 1.25rem;
+  background: color-mix(in srgb, var(--bg) 97%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.toolbar .row { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; }
+.toolbar label { font-size: .9rem; color: var(--muted); display: flex; align-items: center; gap: .4rem; }
+.toolbar label:has(:disabled) { opacity: .6; }
+.toolbar .hint { font-size: .78rem; color: var(--muted); }
+.toolbar input { accent-color: var(--accent); }
+#count { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.jumps { display: flex; gap: .25rem; overflow-x: auto; }
+.jumps a { padding: .1rem .65rem; font-size: .82rem; }
+.jumps span { display: flex; gap: .25rem; }
+.jumps span[hidden] { display: none; }
+.legend { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .25rem .4rem; font-size: .78rem; color: var(--muted); }
+/* 上の共通の規則より詳細度を上げて、凡例のボタンを小さくする */
+.toolbar .legend button { padding: .05rem .65rem; font-size: .78rem; }
+.dimbox { opacity: .4; --c: var(--text); }
+.legend i, .kinds i { display: inline-block; width: .6rem; height: .6rem; border-radius: 3px; margin-right: .3rem; background: var(--c); }
+/* 選んだ分類のボタンは地が濃くなるので、色の印に白い縁を付けて見えるようにする */
+.legend button[aria-pressed="true"] i, .kinds button[aria-pressed="true"] i { box-shadow: 0 0 0 1.5px var(--on-accent); }
+
+/* カレンダー */
+.month { scroll-margin-top: 9rem; }
+table.cal { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
+.cal th { color: var(--muted); font-weight: 600; font-size: .8rem; padding: .2rem; }
+.cal td {
+  vertical-align: top; height: 6.5rem; padding: .35rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.cal td.out { background: none; border-color: transparent; }
+.day { font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: .2rem; }
+.day .wd { display: none; }
+/* 週は日曜から始まる。日曜を赤、土曜を青にする */
+.cal th:first-child, .cal td:first-child .day { color: #d9433f; }
+.cal th:last-child, .cal td:last-child .day { color: #2f6fd6; }
+/* 今日のマス目。スクリプトが today を付ける */
+.cal td.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--sky) 12%, var(--surface)); }
+.ev {
+  display: block; margin: 3px 0; padding: 1px 6px;
+  border-left: 3px solid var(--c); border-radius: 5px;
+  background: color-mix(in srgb, var(--c) 11%, var(--surface));
+  color: var(--text); text-decoration: none; font-size: .72rem; line-height: 1.5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* 頭に出す分類の名前。分類の色を文字が読める濃さにして使う */
+.ev i {
+  font-style: normal; font-weight: 700; font-size: .92em; margin-right: .4em;
+  color: color-mix(in srgb, var(--c) 72%, var(--text));
+}
+.ev:hover { background: color-mix(in srgb, var(--c) 24%, var(--surface)); }
+.ev.hide { display: none; }
+.ev.dim { opacity: .45; }
+/* リンクの無い記事（卒業したメンバーのブログ）。左の線を点線にして、押せないことを示す */
+span.ev { border-left-style: dashed; cursor: default; }
+span.ev:hover { background: color-mix(in srgb, var(--c) 11%, var(--surface)); }
+/* 予定の多い日は、スクリプトが 5 件目からに more を付けて畳む。「ほか N 件」を押すと、その日だけ開く */
+.ev.more { display: none; }
+.cal td.open .ev.more { display: block; }
+.fold {
+  font: inherit; font-size: .7rem; cursor: pointer; padding: 0 .5rem; margin-top: 2px;
+  background: none; color: var(--accent); border: 1px dashed var(--border); border-radius: 999px;
+}
+.fold:hover { border-color: var(--accent); }
+
+/* 狭い画面では、マス目をやめて日ごとの一覧にする。予定の無い日は出さない。畳まずに全部出す */
+@media (max-width: 720px) {
+  table.cal, .cal tbody, .cal tr, .cal td { display: block; }
+  .cal tr:first-child, .cal td.out, .cal td:not(:has(.ev:not(.hide))) { display: none; }
+  .cal td { height: auto; margin-bottom: 6px; }
+  .day .wd { display: inline; margin-left: .3rem; }
+  .ev, .ev.more { display: inline-block; margin-right: 4px; max-width: 100%; }
+  .fold { display: none; }
+  /* 操作の帯は高さがあるので、狭い画面では貼り付けない。貼り付けると予定が見える範囲が残らない */
+  .toolbar { position: static; }
+  .hero { padding-top: 2rem; }
+  /* 数字の帯が何行にも折り返すので、角を丸めすぎない */
+  .stats { border-radius: var(--radius); }
+}
+
+/* 「縦に並べる」を押したとき。1 日を 1 行にして全部の日を出し、予定は 1 件 1 行で題名を省略しない */
+/* 上の狭い画面用の規則より後に置き、詳細度も上げて、狭い画面でも予定の無い日を出す */
+body.list table.cal, body.list .cal tbody, body.list .cal tr { display: block; }
+body.list .cal tr:first-child, body.list .cal td.out { display: none; }
+body.list .cal td:not(.out) {
+  display: block; position: relative; height: auto; min-height: 2rem;
+  margin-bottom: 4px; padding-left: 4.6rem;
+}
+body.list .day { position: absolute; left: .6rem; top: .4rem; margin: 0; }
+body.list .day .wd { display: inline; margin-left: .3rem; }
+body.list .ev, body.list .ev.more { display: block; margin: 3px 0; white-space: normal; }
+body.list .ev.hide, body.list .fold { display: none; }
+
+/* 出演番組のランキング。2 つの表はタブで片方だけを出す。行が横に長くなりすぎないように幅を抑える */
+.ranks .panel { padding: 1rem 1.1rem; }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin-bottom: .8rem; }
+.pick select {
+  font: inherit; font-size: .88rem; max-width: 100%; padding: .25rem .6rem; border-radius: 999px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+}
+.pick span { color: var(--accent); font-weight: 700; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.rank { list-style: none; margin: 0; padding: 0; }
+/* 1 行は、順位、名前、回数の棒、回数。棒は名前の下に敷き、長さはスクリプトが --w で渡す */
+.rank li {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: 1.8rem 1fr auto; align-items: baseline; gap: .5rem;
+  padding: .3rem .5rem; border-radius: 8px; font-size: .9rem; line-height: 1.5;
+}
+.rank li + li { margin-top: 2px; }
+/* 当てはまる予定が無いときの 1 行。順位の列に入ると縦に折れるので、列に分けずに出す */
+.rank li.none { display: block; padding: .6rem .5rem; color: var(--muted); }
+.rank .no { color: var(--muted); font-size: .8rem; text-align: right; font-variant-numeric: tabular-nums; }
+.rank .name { min-width: 0; overflow-wrap: anywhere; }
+.rank small { margin-left: .5em; color: var(--muted); font-size: .78em; }
+/* 名前の前に出す分類の名前。カレンダーの予定と同じ見た目にする */
+.rank i { font-style: normal; font-weight: 700; font-size: .78em; margin-right: .5em; color: color-mix(in srgb, var(--c) 72%, var(--text)); }
+.rank .pen { font-size: 1em; margin-right: .45em; }
+.rank b { color: color-mix(in srgb, var(--c) 72%, var(--text)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rank .bar {
+  position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); z-index: -1;
+  background: color-mix(in srgb, var(--c) 16%, transparent); border-left: 3px solid var(--c); border-radius: 5px;
+}
+
+/* フォーメーションの表。メンバーが縦、シングルが横で、名前の列は横に動かしても残る */
+.formwrap { overflow-x: auto; }
+.form { border-collapse: separate; border-spacing: 2px; font-size: .85rem; }
+.form thead th { vertical-align: bottom; font-weight: 400; padding: 0 0 .3rem; }
+.form thead b { display: block; text-align: center; color: var(--muted); }
+/* アルバムのリード曲の印。見出しの番号の下と、凡例に出す */
+.form thead em, .formkey em { display: block; width: fit-content; margin: 2px auto; padding: 0 .25em; border-radius: 4px; background: var(--text); color: var(--surface); font-style: normal; font-size: .62rem; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+/* けやき坂46 と日向坂46 の見出しと、そのあいだの区切りの列 */
+.form .era th { font-size: .78rem; font-weight: 700; color: var(--muted); text-align: left; padding: 0 .2rem .3rem; border-bottom: 2px solid var(--border); }
+.form .era th:first-child, .form .era th.gap { border-bottom: 0; }
+.form th.gap, .form td.gap { width: .9rem; min-width: .9rem; padding: 0; background: linear-gradient(var(--border), var(--border)) center / 2px 100% no-repeat; border-radius: 0; }
+.form thead span { writing-mode: vertical-rl; max-height: 9rem; overflow: hidden; white-space: nowrap; font-size: .75rem; }
+.form tbody th { position: sticky; left: 0; background: var(--surface); text-align: left; font-weight: 400; white-space: nowrap; padding-right: .6rem; }
+.form .gen th { color: var(--muted); font-size: .78rem; font-weight: 700; padding-top: .7rem; }
+.form td, .formkey i { width: 1.9rem; height: 1.7rem; text-align: center; border-radius: 5px; font-variant-numeric: tabular-nums; font-style: normal; }
+.form td:empty:not(.gap) { background: #f4f6f8; }
+/* 色は系統ごとに 1 つで、前の列ほど濃い。表題曲はサイトの空色、ひなた坂46 は日なたの黄色、けやき坂46 は緑にする */
+/* センターは同じ系統のいちばん濃い色に白い星で、色を足さずに目立たせる */
+.r1 { background: #0f7dbd; color: #fff; font-weight: 700; }
+.r2 { background: #7ccbee; color: #0b2545; }
+.r3 { background: #d9effa; color: #0b2545; }
+.r1.c { background: #0a3570; color: #fff; }
+.k1 { background: #2f9e44; color: #fff; font-weight: 700; }
+.k2 { background: #8fd19e; color: #0f2e17; }
+.k3 { background: #dcf3e0; color: #0f2e17; }
+.k1.c, .k0.c { background: #14532d; color: #fff; }
+/* 列が分からない曲の参加は、塗らずに緑の枠だけにする */
+.k0 { box-shadow: inset 0 0 0 1.5px #8fd19e; color: #2f9e44; font-weight: 700; }
+.h1 { background: #f2b600; color: #3d2a00; font-weight: 700; }
+.h2 { background: #ffd95a; color: #3d2a00; }
+.h3 { background: #fff2c4; color: #3d2a00; }
+.h1.c { background: #8a5a00; color: #fff; }
+.other { color: var(--muted); }
+.formkey { list-style: none; padding: 0; margin: 1rem 0 .4rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .85rem; }
+.formkey li { display: flex; align-items: center; gap: .4rem; }
+/* 名前の前の、ペンライトの 2 色の丸。濃い色の札の上でも見えるように白い枠を付け、白い地では外側の細い線で縁を出す */
+.pen { display: inline-block; width: .72em; height: .72em; margin-right: .3em; border-radius: 50%; background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgb(0 0 0 / .22); vertical-align: -.04em; }
+.formkey + .formkey { margin-top: 0; color: var(--muted); }
+.formkey i { display: inline-grid; place-items: center; }
+
+/* 楽曲ごとの並び。1 曲が 1 つの図で、うしろの列が上、1 列目が下になる。広い画面では図を横に並べる */
+/* 発売ごとのリンクは数が多いので、横に流さずに折り返して全部を見せる */
+.stages .jumps { margin-bottom: 1rem; flex-wrap: wrap; overflow-x: visible; gap: .35rem; }
+.stages .jumps a { padding: .2rem .7rem; white-space: nowrap; }
+.stages .jumps .br { flex-basis: 100%; height: .3rem; }
+/* 図は 1 曲ずつ横いっぱいに出す。半分の幅では、人数の多い列が折り返して列が増えたように見える */
+.release { display: grid; gap: .8rem; }
+.release h2 { grid-column: 1 / -1; font-size: 1.05rem; margin: 1.6rem 0 0; padding-top: .8rem; border-top: 1px solid var(--border); }
+.release h2 small, .stage figcaption small { margin-left: .6em; font-size: .75rem; font-weight: 400; color: var(--muted); }
+.stage { margin: 0; padding: .7rem .6rem .8rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.stage figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; font-weight: 700; margin-bottom: .6rem; }
+/* 曲の種類（全員曲など）は、丸い枠に入れる */
+.stage figcaption small { margin-left: 0; padding: 0 .55rem; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
+/* 狭い画面で列が折り返しても別の列に見えないように、列のあいだを折り返しの行間より広くとる */
+.stage .line { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: 10px; }
+.stage .line span { padding: .2rem .45rem; border-radius: 999px; font-size: .8rem; white-space: nowrap; }
+/* 「列の移り変わり」の表に無い曲は、色を塗らず枠だけにする */
+.o0, .o1, .o2, .o3 { background: #fff; color: var(--text); box-shadow: inset 0 0 0 1px #aab4c0; }
+.stage .line span[class^="o"].c { font-weight: 700; box-shadow: inset 0 0 0 2px #5c6b80; }
+
+/* 入口のページの、折りたたむ数え方の注意 */
+.prose details { margin-top: 1.5rem; padding: .9rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.prose summary { cursor: pointer; font-weight: 700; }
+.prose details ul { margin-bottom: 0; font-size: .9rem; color: var(--muted); }
+.prose .policy { margin-top: 1rem; color: var(--muted); font-size: .85rem; }
+
