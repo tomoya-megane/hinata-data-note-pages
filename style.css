@@ -93,7 +93,9 @@ h2 { font-size: 1.15rem; margin: 2.5rem 0 .75rem; }
 }
 
 /* 活動数の推移の、月ごとと年ごとの切り替え */
-.tabs { display: flex; gap: .4rem; margin: 0 0 .9rem; }
+/* 折れ線の図の高さ。Plotly は、図を包むこの枠の高さに合わせて描く。枠には Plotly が height: 100% を直に書くので、!important で上書きする */
+.view > div:has(.plotly-graph-div) { height: 560px !important; }
+.tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .9rem; }
 .tabs.cats, .tabs.years { flex-wrap: wrap; }
 /* 図の箱の中の小さいボタンの行（年、全員の線の出し入れ）は、同じ大きさにそろえる */
 .tabs.years { margin: .25rem .25rem .6rem; }
@@ -232,6 +234,15 @@ span.ev:hover { background: color-mix(in srgb, var(--c) 11%, var(--surface)); }
   /* 操作の帯は高さがあるので、狭い画面では貼り付けない。貼り付けると予定が見える範囲が残らない */
   .toolbar { position: static; }
   .hero { padding-top: 2rem; }
+  /* 月のボタンは 1 行に入らないので折り返す。横に送る形だと、ページ全体が横に動く */
+  .jumps, .jumps span { flex-wrap: wrap; }
+  /* ヒートマップは幅が足りないとマス目がつぶれるので、図だけを横に送れるようにする */
+  #heat { overflow-x: auto; }
+  #heatmap { min-width: 640px; }
+  /* 凡例を図の下へ移すぶん、折れ線の図を高くする */
+  .view > div:has(.plotly-graph-div) { height: 1000px !important; }
+  /* 並びの箱が中身の幅まで広がらないようにする。広がると、列を横に送れずに切れる */
+  .release > * { min-width: 0; }
   /* 数字の帯が何行にも折り返すので、角を丸めすぎない */
   .stats { border-radius: var(--radius); }
 }
@@ -331,12 +342,21 @@ body.list .ev.hide, body.list .fold { display: none; }
 .stage figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; font-weight: 700; margin-bottom: .6rem; }
 /* 曲の種類（全員曲など）は、丸い枠に入れる */
 .stage figcaption small { margin-left: 0; padding: 0 .55rem; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
-/* 狭い画面で列が折り返しても別の列に見えないように、列のあいだを折り返しの行間より広くとる */
+/* 列が折り返しても別の列に見えないように、列のあいだを折り返しの行間より広くとる。狭い画面では折り返さない（下の @media） */
 .stage .line { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: 10px; }
 .stage .line span { padding: .2rem .45rem; border-radius: 999px; font-size: .8rem; white-space: nowrap; }
 /* 「列の移り変わり」の表に無い曲は、色を塗らず枠だけにする */
 .o0, .o1, .o2, .o3 { background: #fff; color: var(--text); box-shadow: inset 0 0 0 1px #aab4c0; }
 .stage .line span[class^="o"].c { font-weight: 700; box-shadow: inset 0 0 0 2px #5c6b80; }
+/* 狭い画面の指定は、上の .stage .line の指定より後ろに置く。前に置くと上書きされる */
+@media (max-width: 720px) {
+  /* 並びの 1 列は折り返さない。折り返すと列の数が増えて見える。入らない列は横に送る。
+     両端の余白を auto にすると、入るときは中央に寄り、入らないときは左端から送れる */
+  .stage .line { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; }
+  .stage .line span { padding: .15rem .35rem; font-size: .72rem; }
+  .stage .line span:first-child { margin-left: auto; }
+  .stage .line span:last-child { margin-right: auto; }
+}
 
 /* 入口のページの、折りたたむ数え方の注意 */
 .prose details { margin-top: 1.5rem; padding: .9rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
