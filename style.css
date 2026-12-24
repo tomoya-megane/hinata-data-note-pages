@@ -132,8 +132,8 @@ h2 { font-size: 1.15rem; margin: 2.5rem 0 .75rem; }
   color: transparent;
 }
 .stats span { color: var(--muted); font-size: .85rem; }
-/* 5 枚のカードが 1 行に並ぶ幅にする */
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 1rem; }
+/* 6 枚のカードを 3 列 2 行に並べる。狭い画面では 2 列、1 列に減る */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
 .card {
   display: block; position: relative; overflow: hidden; padding: 1.5rem 1.35rem 1.35rem; border-radius: var(--radius-lg);
   background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
@@ -364,15 +364,33 @@ body.list .ev.hide, body.list .fold { display: none; }
 .prose details ul { margin-bottom: 0; font-size: .9rem; color: var(--muted); }
 .prose .policy { margin-top: 1rem; color: var(--muted); font-size: .85rem; }
 
-/* セットリストの、シリーズの公演を横に並べた表 */
-.tour { border-collapse: collapse; margin-top: .8rem; font-size: .8rem; font-weight: 400; }
-.tour th, .tour td { border: 1px solid var(--border); padding: .15rem .45rem; text-align: left; white-space: nowrap; }
-.tour thead th { color: var(--muted); vertical-align: bottom; }
-.tour .sec { display: block; color: var(--accent); font-size: .7rem; font-style: normal; font-weight: 700; }
-.tour td.d1 { background: #fff3c4; }
-.tour td.d2 { background: #cfe8ff; }
-.tour td.d3 { background: #d6f2d0; }
-.tour td.d4 { background: #ffd9e2; }
-.tour td.d5 { background: #e6dcf7; }
-.tour td.none { background: #eef1f4; }
-.tour .n { margin-right: .4em; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* セットリストの公演の折りたたみ。数が多いので、トップの説明の折りたたみより、あいだを詰める */
+.byyear details { margin-top: .6rem; padding: .65rem 1.1rem; border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.byyear details[open] { padding-bottom: 1rem; }
+.byyear summary { font-size: .95rem; }
+.byyear summary:hover { color: var(--accent); }
+/* セットリストの、公演を横に並べた表。罫線は横だけにし、列のあいだは白い細い線で分ける */
+.tour { border-collapse: separate; border-spacing: 0; margin-top: .9rem; font-size: .82rem; font-weight: 400; }
+.tour th, .tour td { padding: .35rem .75rem; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--border); }
+.tour th + th, .tour td + td { border-left: 2px solid var(--surface); }
+.tour thead th { background: #e6f3fb; color: var(--muted); font-weight: 600; line-height: 1.45; vertical-align: bottom; }
+.tour thead th:first-child { border-top-left-radius: 8px; }
+.tour thead th:last-child { border-top-right-radius: 8px; }
+/* 「アンコール」などの区分は、始まる曲の上に丸いラベルで出す */
+.tour .sec {
+  display: block; width: fit-content; margin: .1rem 0 .2rem; padding: 0 .6em; border-radius: 999px;
+  background: var(--accent); color: var(--on-accent); font-size: .68rem; font-style: normal; font-weight: 700; line-height: 1.6;
+}
+/* 日によって曲が入れ替わる行の色。setlist.py の COLORS と数を合わせる。文字が読める淡さにそろえてある */
+.tour td.d1 { background: #fff0b3; }
+.tour td.d2 { background: #cfe9f8; }
+.tour td.d3 { background: #d9f1d6; }
+.tour td.d4 { background: #fddde5; }
+.tour td.d5 { background: #e8e0f8; }
+.tour td.none { background: #f1f4f7; }
+.tour .n { display: inline-block; min-width: 1.5em; margin-right: .5em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* 狭い画面では、曲名を折り返して列を細くする。2 公演ぶんが 1 画面に並ぶ */
+@media (max-width: 720px) {
+  .tour th, .tour td { white-space: normal; min-width: 8.5rem; max-width: 9.5rem; padding: .3rem .5rem; vertical-align: top; }
+  .tour .n { min-width: 1.2em; margin-right: .3em; }
+}
