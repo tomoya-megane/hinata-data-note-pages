@@ -342,6 +342,8 @@ body.list .ev.hide, body.list .fold { display: none; }
 .stage figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; font-weight: 700; margin-bottom: .6rem; }
 /* 曲の種類（全員曲など）は、丸い枠に入れる */
 .stage figcaption small { margin-left: 0; padding: 0 .55rem; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
+/* 作詞、作曲、編曲。曲名のすぐ下に小さい字で出す */
+.stage .credit { margin: -.3rem 0 .6rem; font-size: .75rem; color: var(--muted); }
 /* 列が折り返しても別の列に見えないように、列のあいだを折り返しの行間より広くとる。狭い画面では折り返さない（下の @media） */
 .stage .line { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: 10px; }
 .stage .line span { padding: .2rem .45rem; border-radius: 999px; font-size: .8rem; white-space: nowrap; }
