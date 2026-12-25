@@ -23,7 +23,8 @@ function update() {
   // 薄い色の説明は、薄い予定が出るとき（メンバーを選んだとき）だけ出す
   document.querySelector("#dimkey").hidden = v === "全体" || v === "グループ（ポカ）";
   let shown = 0;
-  for (const ev of document.querySelectorAll(".ev")) {
+  // 調べるのは出している月の予定だけである。月を移ると show() がここを呼び直すので、隠れている月は調べなくてよい
+  for (const ev of cur.querySelectorAll(".ev")) {
     const who = ev.dataset.who.split("|");
     const isBlog = ev.classList.contains("blog");
     const inGroup = !only || ev.dataset.group === only;
@@ -31,8 +32,7 @@ function update() {
     const group = inGroup && !isBlog && who.includes("グループ（ポカ）");
     ev.classList.toggle("hide", !mine && !group);
     ev.classList.toggle("dim", !mine && group);
-    // 件数は、出している月のぶんだけを数える
-    if (mine && ev.closest("section") === cur) shown += 1;
+    if (mine) shown += 1;
   }
   document.querySelector("#count").textContent = shown + " 件";
   // 畳むのは、出している月の、絞り込みで残った予定だけである。畳んだ予定の見せ方は style.css が決める
