@@ -334,6 +334,16 @@ body.list .ev.hide, body.list .fold { display: none; }
   position: fixed; z-index: 20; pointer-events: none; max-width: min(24rem, calc(100vw - 16px)); padding: .4rem .65rem; border-radius: 8px;
   background: var(--text); color: #fff; font-size: .78rem; line-height: 1.55; box-shadow: var(--shadow);
 }
+/* 押して留めた表示は、中のリンクを押せる */
+.tip.pinned { pointer-events: auto; }
+.tip a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+.tiplinks { display: flex; flex-wrap: wrap; gap: .15rem .8rem; margin-top: .35rem; padding-top: .35rem; border-top: 1px solid rgb(255 255 255 / .25); }
+/* 押すとほかのページへ行ける場所 */
+.tlrow, .tltrack i, .stagemap circle, .tour td.s, .stage .line span, #byStat .name, #byProgram .name { cursor: pointer; }
+.tour td.s:hover, #byStat .name:hover, #byProgram .name:hover { text-decoration: underline; }
+.stage .line span:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+/* ほかのページから開いたときに、行き先へしばらく付ける枠 */
+.hit { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 @media (max-width: 720px) {
   .tl { --name: 6.5rem; --n: 1.6rem; }
   #roster { --name: 6.5rem; --n: 2.8rem; }

@@ -6,6 +6,64 @@
 <link rel="stylesheet" href="style.css">
 <header class="top"><a class="brand" href="index.html">ひなた<span>データノート</span></a><nav><a href="members.html">メンバー</a><a href="calendar.html">スケジュール</a><a href="trends.html">活動数の推移</a><a href="programs.html">出演番組</a><a href="blogtime.html">ブログの時間帯</a><a href="songs.html">楽曲</a><a href="formation.html">フォーメーション</a><a href="setlist.html">セットリスト</a></nav></header>
 <script>{const on = document.querySelector(".top a.on"); if (on) {const top = on.closest(".top"); top.scrollLeft = on.offsetLeft - (top.clientWidth - on.offsetWidth) / 2;}}</script>
+<script>
+const hashArgs = () => Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const plain = (html) => { const t = document.createElement("textarea"); t.innerHTML = html; return t.value; };
+const jump = (page, key, value, text) => '<a href="' + page + "#" + key + "=" + encodeURIComponent(value) + '">' + text + "</a>";
+const memberLinks = (m) => '<span class="tiplinks">' + jump("formation.html", "member", m, "立ち位置") + jump("members.html", "member", m, "在籍") +
+  '<a href="calendar.html?member=' + encodeURIComponent(m) + '">スケジュール</a>' + jump("programs.html", "member", m, "出演番組") +
+  jump("blogtime.html", "member", m, "ブログの時間帯") + "</span>";
+function placeTip(tip, event) {
+  tip.style.left = Math.max(8, Math.min(event.clientX + 14, innerWidth - tip.offsetWidth - 8)) + "px";
+  tip.style.top = (event.clientY + 18 + tip.offsetHeight > innerHeight ? event.clientY - tip.offsetHeight - 12 : event.clientY + 18) + "px";
+}
+// 触れているあいだは指のそばに説明を出す。押すとその場に留まり、中のリンクを押せる。ほかの場所を押すと消える
+// html(event, pinned) は出す HTML を返す。出すものが無い場所では空を返す。リンクは留めたときだけ入れる
+function tipper(area, tip, html) {
+  let pinned = false;
+  const close = () => { pinned = false; tip.hidden = true; tip.classList.remove("pinned"); };
+  const show = (event, pin) => {
+    if (pinned && !pin) return;
+    const content = html(event, pin);
+    if (!content) { close(); return; }
+    tip.innerHTML = content;
+    tip.hidden = false;
+    pinned = pin;
+    tip.classList.toggle("pinned", pin);
+    placeTip(tip, event);
+  };
+  area.addEventListener("pointermove", (event) => show(event, false));
+  area.addEventListener("click", (event) => { show(event, true); event.stopPropagation(); });
+  area.addEventListener("pointerleave", () => { if (!pinned) tip.hidden = true; });
+  document.addEventListener("click", (event) => { if (!tip.contains(event.target)) close(); });
+}
+// メンバーの名前を押すと、その人のほかのページへのリンクを出す
+function memberMenu(selector) {
+  const tip = document.createElement("div");
+  tip.className = "tip pinned";
+  tip.hidden = true;
+  document.body.append(tip);
+  document.addEventListener("click", (event) => {
+    const el = event.target.closest(selector);
+    if (!el) { if (!tip.contains(event.target)) tip.hidden = true; return; }
+    const name = el.textContent.replace("★", "").trim();
+    tip.innerHTML = "<b>" + name + "</b>" + memberLinks(name);
+    tip.hidden = false;
+    placeTip(tip, event);
+  });
+}
+// 開いたときと、同じページの中のリンクを押したときに、# の指定を読んで route に渡す
+function onHash(route) {
+  route(hashArgs());
+  addEventListener("hashchange", () => route(hashArgs()));
+}
+// 行き先の行を画面の中央へ動かし、しばらく枠を付ける
+function flash(el) {
+  el.scrollIntoView({block: "center"});
+  el.classList.add("hit");
+  setTimeout(() => el.classList.remove("hit"), 2500);
+}
+</script>
 <main>
 <div class="hero">
 <span class="badge">非公式のファンページ</span>

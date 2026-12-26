@@ -6,6 +6,64 @@
 <link rel="stylesheet" href="style.css">
 <header class="top"><a class="brand" href="index.html">ひなた<span>データノート</span></a><nav><a href="members.html" class="on">メンバー</a><a href="calendar.html">スケジュール</a><a href="trends.html">活動数の推移</a><a href="programs.html">出演番組</a><a href="blogtime.html">ブログの時間帯</a><a href="songs.html">楽曲</a><a href="formation.html">フォーメーション</a><a href="setlist.html">セットリスト</a></nav></header>
 <script>{const on = document.querySelector(".top a.on"); if (on) {const top = on.closest(".top"); top.scrollLeft = on.offsetLeft - (top.clientWidth - on.offsetWidth) / 2;}}</script>
+<script>
+const hashArgs = () => Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const plain = (html) => { const t = document.createElement("textarea"); t.innerHTML = html; return t.value; };
+const jump = (page, key, value, text) => '<a href="' + page + "#" + key + "=" + encodeURIComponent(value) + '">' + text + "</a>";
+const memberLinks = (m) => '<span class="tiplinks">' + jump("formation.html", "member", m, "立ち位置") + jump("members.html", "member", m, "在籍") +
+  '<a href="calendar.html?member=' + encodeURIComponent(m) + '">スケジュール</a>' + jump("programs.html", "member", m, "出演番組") +
+  jump("blogtime.html", "member", m, "ブログの時間帯") + "</span>";
+function placeTip(tip, event) {
+  tip.style.left = Math.max(8, Math.min(event.clientX + 14, innerWidth - tip.offsetWidth - 8)) + "px";
+  tip.style.top = (event.clientY + 18 + tip.offsetHeight > innerHeight ? event.clientY - tip.offsetHeight - 12 : event.clientY + 18) + "px";
+}
+// 触れているあいだは指のそばに説明を出す。押すとその場に留まり、中のリンクを押せる。ほかの場所を押すと消える
+// html(event, pinned) は出す HTML を返す。出すものが無い場所では空を返す。リンクは留めたときだけ入れる
+function tipper(area, tip, html) {
+  let pinned = false;
+  const close = () => { pinned = false; tip.hidden = true; tip.classList.remove("pinned"); };
+  const show = (event, pin) => {
+    if (pinned && !pin) return;
+    const content = html(event, pin);
+    if (!content) { close(); return; }
+    tip.innerHTML = content;
+    tip.hidden = false;
+    pinned = pin;
+    tip.classList.toggle("pinned", pin);
+    placeTip(tip, event);
+  };
+  area.addEventListener("pointermove", (event) => show(event, false));
+  area.addEventListener("click", (event) => { show(event, true); event.stopPropagation(); });
+  area.addEventListener("pointerleave", () => { if (!pinned) tip.hidden = true; });
+  document.addEventListener("click", (event) => { if (!tip.contains(event.target)) close(); });
+}
+// メンバーの名前を押すと、その人のほかのページへのリンクを出す
+function memberMenu(selector) {
+  const tip = document.createElement("div");
+  tip.className = "tip pinned";
+  tip.hidden = true;
+  document.body.append(tip);
+  document.addEventListener("click", (event) => {
+    const el = event.target.closest(selector);
+    if (!el) { if (!tip.contains(event.target)) tip.hidden = true; return; }
+    const name = el.textContent.replace("★", "").trim();
+    tip.innerHTML = "<b>" + name + "</b>" + memberLinks(name);
+    tip.hidden = false;
+    placeTip(tip, event);
+  });
+}
+// 開いたときと、同じページの中のリンクを押したときに、# の指定を読んで route に渡す
+function onHash(route) {
+  route(hashArgs());
+  addEventListener("hashchange", () => route(hashArgs()));
+}
+// 行き先の行を画面の中央へ動かし、しばらく枠を付ける
+function flash(el) {
+  el.scrollIntoView({block: "center"});
+  el.classList.add("hit");
+  setTimeout(() => el.classList.remove("hit"), 2500);
+}
+</script>
 <main>
 <h1>メンバー</h1>
 <div class="panel tlpanel"><div class="tl" id="roster"></div><div class="tip" id="rostertip" hidden></div></div><script>const RS = {"from":"2015-07-01","to":"2027-01-01","today":"2026-12-26","generations":["一期生","二期生","三期生","四期生","五期生"],"colors":["#0a3570","#0f7dbd","#7ccbee","#ffd95a","#f08a24"],"members":[["長濱ねる",0,"2015-11-30","2017-09-24","兼任解除","#7d2fbf","#7d2fbf"],["柿崎芽実",0,"2016-05-08","2019-08-11","卒業","#b5e86b","#b5e86b"],["井口眞緒",0,"2016-05-08","2020-03-30","卒業","#ff8a00","#e60012"],["影山優佳",0,"2016-05-08","2023-07-19","卒業","#e60012","#e60012"],["潮紗理菜",0,"2016-05-08","2023-12-10","卒業","#ffe100","#7d2fbf"],["齊藤京子",0,"2016-05-08","2024-04-05","卒業","#ffffff","#ffffff"],["高本彩花",0,"2016-05-08","2024-07-04","卒業","#7fd4f5","#ffb7d5"],["加藤史帆",0,"2016-05-08","2024-12-25","卒業","#1e50d8","#1e50d8"],["東村芽依",0,"2016-05-08","2025-01-25","卒業","#ffb7d5","#ffb7d5"],["佐々木美玲",0,"2016-05-08","2025-04-05","卒業","#ffe100","#ffe100"],["佐々木久美",0,"2016-05-08","2025-04-06","卒業","#7fd4f5","#7d2fbf"],["高瀬愛奈",0,"2016-05-08","2025-05-01","卒業","#ffffff","#ff4f9a"],["渡邉美穂",1,"2017-08-13","2022-06-28","卒業","#ffffff","#7fd4f5"],["宮田愛萌",1,"2017-08-13","2022-12-18","卒業","#e60012","#ffb7d5"],["丹生明里",1,"2017-08-13","2024-12-01","卒業","#ff8a00","#ff8a00"],["濱岸ひより",1,"2017-08-13","2024-12-05","卒業","#ffffff","#ff8a00"],["富田鈴花",1,"2017-08-13","2025-06-27","卒業","#7d2fbf","#7d2fbf"],["河田陽菜",1,"2017-08-13","2025-11-19","卒業","#ffb7d5","#ffe100"],["松田好花",1,"2017-08-13","2026-01-29","卒業","#ffb7d5","#b5e86b"],["金村美玖",1,"2017-08-13","","","#ffe100","#7fd4f5"],["小坂菜緒",1,"2017-08-13","","","#c05ad6","#ffffff"],["山口陽世",2,"2020-02-16","2026-08-23","卒業","#b5e86b","#ffe100"],["森本茉莉",2,"2020-02-16","2026-12-11","卒業","#ff8a00","#1e50d8"],["上村ひなの",2,"2018-11-10","","","#e60012","#1fc39a"],["髙橋未来虹",2,"2020-02-16","","","#2e9e3a","#7d2fbf"],["岸帆夏",3,"2022-09-21","2023-12-07","活動辞退","#ffe100","#ffffff"],["石塚瑶季",3,"2022-09-21","","","#ffb7d5","#ff8a00"],["小西夏菜実",3,"2022-09-21","","","#7d2fbf","#1e50d8"],["清水理央",3,"2022-09-21","","","#7fd4f5","#ff4f9a"],["正源司陽子",3,"2022-09-21","","","#ff8a00","#e60012"],["竹内希来里",3,"2022-09-21","","","#ffe100","#e60012"],["平尾帆夏",3,"2022-09-21","","","#7fd4f5","#ff8a00"],["平岡海月",3,"2022-09-21","","","#1e50d8","#ffe100"],["藤嶌果歩",3,"2022-09-21","","","#ffb7d5","#1e50d8"],["宮地すみれ",3,"2022-09-21","","","#c05ad6","#e60012"],["山下葉留花",3,"2022-09-21","","","#1fc39a","#ffb7d5"],["渡辺莉奈",3,"2022-09-21","","","#1e50d8","#ffffff"],["大田美月",4,"2025-03-10","","","#ffb7d5","#ff4f9a"],["大野愛実",4,"2025-03-10","","","#e60012","#e60012"],["片山紗希",4,"2025-03-10","","","#7fd4f5","#7fd4f5"],["蔵盛妃那乃",4,"2025-03-10","","","#ffb7d5","#e60012"],["坂井新奈",4,"2025-03-10","","","#ffffff","#ffffff"],["佐藤優羽",4,"2025-03-10","","","#1fc39a","#1fc39a"],["下田衣珠季",4,"2025-03-10","","","#7fd4f5","#1fc39a"],["高井俐香",4,"2025-03-10","","","#7d2fbf","#ffe100"],["鶴崎仁香",4,"2025-03-10","","","#ffe100","#ff8a00"],["松尾桜",4,"2025-03-10","","","#ffb7d5","#ffffff"]],"days":["2015-11-30","2016-05-08","2017-08-13","2017-09-24","2018-11-10","2019-08-11","2020-02-16","2020-03-30","2022-06-28","2022-09-21","2022-12-18","2023-07-19","2023-12-07","2023-12-10","2024-04-05","2024-07-04","2024-12-01","2024-12-05","2024-12-25","2025-01-25","2025-03-10","2025-04-05","2025-04-06","2025-05-01","2025-06-27","2025-11-19","2026-01-29","2026-08-23","2026-12-11","2026-12-26"],"counts":[[1,12,12,11,11,10,10,9,9,9,9,8,8,7,6,5,5,5,4,3,3,2,1,0,0,0,0,0,0,0],[0,0,9,9,9,9,9,9,8,8,7,7,7,7,7,7,6,5,5,5,5,5,5,5,4,3,2,2,2,2],[0,0,0,0,1,1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3,2,2],[0,0,0,0,0,0,0,0,0,12,12,12,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,10,10,10,10,10,10,10,10,10]]};
@@ -53,29 +111,25 @@ roster.innerHTML =
       span(m) + " 年</b></div>";
   }).join("");
 // 行に触れるとその人の加入と卒業を、人数の図に触れるとその日の人数を、指のそばに出す
-const tip = document.getElementById("rostertip");
-function showRoster(event) {
+tipper(roster, document.getElementById("rostertip"), (event, pinned) => {
   const row = event.target.closest(".tlrow");
-  if (!row) { tip.hidden = true; return; }
+  if (!row) return "";
   if (row.dataset.member) {
     const m = RS.members[row.dataset.member];
-    tip.innerHTML = "<b>" + m[0] + "</b>　" + RS.generations[m[1]] + "<br>加入　" + m[2] + "<br>" + (m[3] ? (m[4] || "卒業") + "　" + m[3] : "在籍中");
-  } else {
-    const box = document.getElementById("rostercount").getBoundingClientRect();
-    const day = new Date(R0 + (R1 - R0) * (event.clientX - box.left) / box.width).toISOString().slice(0, 10);
-    const i = RS.days.findLastIndex((d) => d <= day);
-    if (i < 0 || day > RS.today) { tip.hidden = true; return; }
-    tip.innerHTML = "<b>" + day + "　" + totals[i] + " 人</b><br>" +
-      RS.generations.map((g, k) => RS.counts[k][i] ? g + " " + RS.counts[k][i] + " 人" : "").filter(Boolean).join("　");
+    return "<b>" + m[0] + "</b>　" + RS.generations[m[1]] + "<br>加入　" + m[2] + "<br>" + (m[3] ? (m[4] || "卒業") + "　" + m[3] : "在籍中") +
+      (pinned ? memberLinks(m[0]) : "");
   }
-  tip.hidden = false;
-  tip.style.left = Math.max(8, Math.min(event.clientX + 14, innerWidth - tip.offsetWidth - 8)) + "px";
-  tip.style.top = (event.clientY + 18 + tip.offsetHeight > innerHeight ? event.clientY - tip.offsetHeight - 12 : event.clientY + 18) + "px";
-}
-// スマホでは触れても pointermove が来ないことがあるので、押したときにも出す
-roster.addEventListener("pointermove", showRoster);
-roster.addEventListener("click", showRoster);
-roster.addEventListener("pointerleave", () => { tip.hidden = true; });
+  const box = document.getElementById("rostercount").getBoundingClientRect();
+  const day = new Date(R0 + (R1 - R0) * (event.clientX - box.left) / box.width).toISOString().slice(0, 10);
+  const i = RS.days.findLastIndex((d) => d <= day);
+  if (i < 0 || day > RS.today) return "";
+  return "<b>" + day + "　" + totals[i] + " 人</b><br>" +
+    RS.generations.map((g, k) => RS.counts[k][i] ? g + " " + RS.counts[k][i] + " 人" : "").filter(Boolean).join("　");
+});
+onHash(({member}) => {
+  const i = RS.members.findIndex((m) => m[0] === member);
+  if (i >= 0) flash(roster.querySelector('.tlrow[data-member="' + i + '"]'));
+});
 }
 </script>
 </main>
