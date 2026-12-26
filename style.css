@@ -502,3 +502,29 @@ body.list .ev.hide, body.list .fold { display: none; }
   .tour th, .tour td { white-space: normal; min-width: 8.5rem; max-width: 9.5rem; padding: .3rem .5rem; vertical-align: top; }
   .tour .n { min-width: 1.2em; margin-right: .3em; }
 }
+
+/* メンバー 1 人ずつのページ（member/）。数字のタイルは、トップページの .stats を使う */
+.jumps.back { margin: 1rem 0 0; flex-wrap: wrap; }
+/* 参加した曲。1 曲が 1 つの札で、センターの曲は枠を濃くする */
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.chips li { padding: .2rem .65rem; border: 1px solid var(--border); border-radius: 999px; font-size: .85rem; line-height: 1.5; }
+.chips li.c { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.chips a { color: var(--text); text-decoration: none; }
+.chips a:hover { text-decoration: underline; }
+.chips small, .upcoming time { margin-left: .5em; color: var(--muted); font-size: .78em; }
+/* 出演番組とブログの時間帯は、広い画面では横に並べる */
+.duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0 1.5rem; align-items: start; }
+/* ブログの時間帯。曜日が横、時が縦で、濃さはスクリプトが --o で渡す */
+.hourgrid { display: grid; grid-template-columns: 1.6rem repeat(7, 1fr); gap: 2px; font-size: .72rem; color: var(--muted); }
+.hourgrid b { font-weight: 400; text-align: center; line-height: 14px; }
+.hourgrid i { height: 14px; border-radius: 3px; background: color-mix(in srgb, var(--accent) calc(var(--o, 0) * 100%), #eef3f8); }
+/* これからの予定。日時、分類、題名の順 */
+.upcoming { list-style: none; margin: 0; padding: 0; font-size: .9rem; line-height: 1.6; }
+.upcoming li { padding: .25rem 0; }
+.upcoming li + li { border-top: 1px solid var(--border); }
+.upcoming time { margin: 0 .7em 0 0; font-size: .85em; font-variant-numeric: tabular-nums; }
+.upcoming i { font-style: normal; font-weight: 700; font-size: .78em; margin-right: .6em; color: color-mix(in srgb, var(--c) 72%, var(--text)); }
+/* 曲のページの、披露した公演の一覧。広い画面では段を分ける */
+.upcoming.cols { columns: 24rem; column-gap: 2rem; }
+.upcoming.cols li { break-inside: avoid; }
+#stages .stage figcaption { cursor: pointer; }
