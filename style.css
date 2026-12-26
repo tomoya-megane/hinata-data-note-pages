@@ -344,20 +344,42 @@ body.list .ev.hide, body.list .fold { display: none; }
   .tlaxis b:nth-child(even) { display: none; }
 }
 
-/* 立ち位置の分布。1 行が 1 つの列で、うしろの列が上に来る。マス目の色の濃さはスクリプトが --v で渡す */
-.pos { display: grid; gap: 3px; max-width: 34rem; }
-.pos div { display: grid; grid-template-columns: 3.2rem repeat(9, 1fr); gap: 3px; align-items: center; }
-.pos span { color: var(--muted); font-size: .78rem; }
-.pos i {
-  aspect-ratio: 1; display: grid; place-items: center; border-radius: 6px; font-style: normal; font-size: .8rem;
-  font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--accent) var(--v), #f4f6f8);
-}
-.pos i.hi { color: var(--on-accent); font-weight: 700; }
-/* 客席の向きを示す帯。マス目と同じ幅にして、列の名前のぶんだけ右へずらす */
+/* 立ち位置の図。1 つの点が 1 曲で、うしろの列が上に来る。下に全員ぶんの小さい図を並べる */
+.stagemap { max-width: 46rem; }
+.stagemap svg, .mini svg { display: block; width: 100%; height: auto; }
+.stagemap rect, .mini rect { fill: #f1f5f9; }
+.mini rect.on { fill: var(--accent); }
+.stagemap text { font-size: 13px; fill: var(--muted); }
+.stagemap circle, .mini circle { stroke: var(--surface); stroke-width: 1; }
+.stagemap circle.c, .mini circle.c { stroke: var(--text); stroke-width: 2; }
+.stagemap circle:hover { r: 7; }
+/* 客席の向きを示す帯。図と同じ幅にする */
 .posfoot {
-  max-width: 34rem; margin: .5rem 0 0; padding: .15rem 0 .15rem 3.2rem; text-align: center; font-size: .78rem; color: var(--muted);
+  max-width: 46rem; margin: .5rem 0 0; padding: .15rem 0; text-align: center; font-size: .78rem; color: var(--muted);
   border-top: 3px solid var(--border);
 }
+.stages .note { margin: 0 0 1rem; }
+/* 点の凡例。丸の色は --c で渡し、センターは輪郭を濃くする */
+.formkey.dots { margin: 0 0 .8rem; font-size: .78rem; color: var(--muted); }
+.formkey.dots i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--c, var(--surface)); }
+.formkey.dots i.c { box-shadow: inset 0 0 0 2px var(--text); }
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .6rem; margin-top: 1.5rem; }
+.minihead { grid-column: 1 / -1; margin: .6rem 0 0; font-size: .78rem; font-weight: 700; color: var(--muted); }
+.mini {
+  font: inherit; font-size: .78rem; text-align: left; cursor: pointer; padding: .4rem; border-radius: 10px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+}
+.mini span { display: block; margin-top: .3rem; }
+.mini:hover, .mini[aria-pressed="true"] { border-color: var(--accent); }
+.mini[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--accent); }
+/* 狭い画面では、点が小さくなりすぎないように大きい図を横に動かせる幅にし、小さい図を 2 列以上で並べる */
+@media (max-width: 720px) {
+  .stagemap { overflow-x: auto; }
+  .stagemap svg { min-width: 40rem; }
+  .minis { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }
+}
+/* 出どころと数え方の注記。図の下に小さく置く */
+.note { margin: 1rem 0 0; font-size: .78rem; color: var(--muted); }
 
 /* フォーメーションの表。メンバーが縦、シングルが横で、名前の列は横に動かしても残る */
 .formwrap { overflow-x: auto; }
@@ -418,7 +440,7 @@ body.list .ev.hide, body.list .fold { display: none; }
 .stage .line { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: 10px; }
 .stage .line span { padding: .2rem .45rem; border-radius: 999px; font-size: .8rem; white-space: nowrap; }
 /* 「列の移り変わり」の表に無い曲は、色を塗らず枠だけにする */
-.o0, .o1, .o2, .o3 { background: #fff; color: var(--text); box-shadow: inset 0 0 0 1px #aab4c0; }
+.o0, .o1, .o2, .o3, .o4 { background: #fff; color: var(--text); box-shadow: inset 0 0 0 1px #aab4c0; }
 .stage .line span[class^="o"].c { font-weight: 700; box-shadow: inset 0 0 0 2px #5c6b80; }
 /* 狭い画面の指定は、上の .stage .line の指定より後ろに置く。前に置くと上書きされる */
 @media (max-width: 720px) {
@@ -454,12 +476,16 @@ body.list .ev.hide, body.list .fold { display: none; }
   background: var(--accent); color: var(--on-accent); font-size: .68rem; font-style: normal; font-weight: 700; line-height: 1.6;
 }
 /* 日によって曲が入れ替わる行の色。setlist.py の COLORS と数を合わせる。文字が読める淡さにそろえてある */
-.tour td.d1 { background: #fff0b3; }
-.tour td.d2 { background: #cfe9f8; }
-.tour td.d3 { background: #d9f1d6; }
-.tour td.d4 { background: #fddde5; }
-.tour td.d5 { background: #e8e0f8; }
-.tour td.none { background: #f1f4f7; }
+.tour td.d1, .swatches i.d1 { background: #fff0b3; }
+.tour td.d2, .swatches i.d2 { background: #cfe9f8; }
+.tour td.d3, .swatches i.d3 { background: #d9f1d6; }
+.tour td.d4, .swatches i.d4 { background: #fddde5; }
+.tour td.d5, .swatches i.d5 { background: #e8e0f8; }
+.tour td.none, .swatches i.none { background: #f1f4f7; }
+/* 表の色の読み方。表と同じ色の四角を、文字の前に置く */
+.formkey.swatches { margin: 0 0 1rem; font-size: .78rem; color: var(--muted); }
+.formkey.swatches i { width: 1rem; height: .8rem; border-radius: 3px; margin-right: -.25rem; box-shadow: inset 0 0 0 1px var(--border); }
+.formkey.swatches i:last-of-type { margin-right: 0; }
 .tour .n { display: inline-block; min-width: 1.5em; margin-right: .5em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* 狭い画面では、曲名を折り返して列を細くする。2 公演ぶんが 1 画面に並ぶ */
 @media (max-width: 720px) {
