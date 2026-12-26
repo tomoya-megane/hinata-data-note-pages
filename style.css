@@ -366,6 +366,8 @@ body.list .ev.hide, body.list .fold { display: none; }
 .stagemap svg, .mini svg { display: block; width: 100%; height: auto; }
 .stagemap rect, .mini rect { fill: #f1f5f9; }
 .mini rect.on { fill: var(--accent); }
+/* 列の真ん中のマス目。センターの位置が分かるように、少し濃くする */
+.stagemap rect.mid, .mini rect.mid { fill: #dbe4ee; }
 .stagemap text { font-size: 13px; fill: var(--muted); }
 .stagemap circle, .mini circle { stroke: var(--surface); stroke-width: 1; }
 .stagemap circle.c, .mini circle.c { stroke: var(--text); stroke-width: 2; }
