@@ -47,6 +47,19 @@ function memberMenu(selector) {
     if (to) location.href = to;
   });
 }
+// 狭い画面では、並びの図の列を横に送る。列が初めて見えたときに、センターの人（いなければ列の真ん中）を画面の中央に合わせる
+// 隠れている列は幅が 0 で合わせられないので、見えたときに 1 回だけ合わせる
+function centerLines() {
+  const seen = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    const line = entry.target, box = line.getBoundingClientRect();
+    const centers = [...line.querySelectorAll(".c")].map((el) => el.getBoundingClientRect());
+    const middle = centers.length ? (centers[0].left + centers.at(-1).right) / 2 - box.left + line.scrollLeft : line.scrollWidth / 2;
+    line.scrollLeft = middle - box.width / 2;
+    seen.unobserve(line);
+  }));
+  document.querySelectorAll(".stage .line").forEach((line) => seen.observe(line));
+}
 // 開いたときと、同じページの中のリンクを押したときに、# の指定を読んで route に渡す
 function onHash(route) {
   route(hashArgs());
@@ -62,7 +75,7 @@ function flash(el) {
 <main>
 <h1>下田衣珠季</h1>
 <p class="lead"><i class="pen" style="--a:#7fd4f5;--b:#1fc39a"></i>五期生　2025-03-10 加入　在籍中　2006-12-26 生まれ　千葉県出身</p>
-<div class="stats"><div><b>17</b><span>参加した曲</span></div><div><b>3</b><span>1 列目</span></div><div><b>1</b><span>センター</span></div><div><b>1</b><span>テレビとラジオ</span></div><div><b>93</b><span>ブログ</span></div></div><div class="jumps back"><a href="../members.html#member=%E4%B8%8B%E7%94%B0%E8%A1%A3%E7%8F%A0%E5%AD%A3">全員の在籍の中で見る</a><a href="../formation.html#member=%E4%B8%8B%E7%94%B0%E8%A1%A3%E7%8F%A0%E5%AD%A3">全員の立ち位置と見比べる</a></div><h2>これからの予定</h2><section class="panel"><ul class="upcoming"><li><time>12/26（土）</time><i style="--c:#e64980">誕生日</i><a href="https://www.hinatazaka46.com/s/official/media/detail/10221?ima=0000">下田 衣珠季の誕生日</a></li></ul><p class="note"><a href="../calendar.html?member=%E4%B8%8B%E7%94%B0%E8%A1%A3%E7%8F%A0%E5%AD%A3">スケジュールで全部を見る</a></p></section><h2>立ち位置</h2><section class="panel"><ul class="formkey dots"><li><i style="--c:#2f9e44"></i>けやき坂46 の曲</li><li><i style="--c:#0a3570"></i>表題曲、リード曲、選抜曲</li><li><i style="--c:#f2b600"></i>ひなた坂46 の曲</li><li><i style="--c:#0f7dbd"></i>全員曲</li><li><i style="--c:#7ccbee"></i>期別曲</li><li><i style="--c:#d9779b"></i>ユニット曲とソロ曲</li><li><i class="c"></i>センター</li></ul><div class="stagemap" id="posmap"></div><p class="posfoot">客席</p><div class="tip" id="postip" hidden></div></section><script>const NAME = "下田衣珠季";const SONGS = [["ジャーマンアイリス","g","2025-05-21"],["空飛ぶ車","g","2025-09-17"],["愛はこっちのものだ 2025","a","2025-09-17"],["Expected value","a","2025-09-17"],["君と生きる","h","2026-01-28"],["好きになるクレッシェンド","g","2026-01-28"],["涙目の太陽","a","2026-01-28"],["Empty","h","2026-05-20"],["円周率","g","2026-05-20"],["風にキンモクセイ","h","2026-09-30"],["それでもいつか","g","2026-09-30"],["クリスマスカウントダウン","a","2026-09-30"],["唇を噛んだこと","h","2027-01-20"]];const POS = {"下田衣珠季":[[0,1,9,0],[1,2,13,0],[2,4,18,0],[3,4,18,0],[4,3,8,0],[5,1,13,0],[6,4,4,0],[7,3,15,0],[8,2,9,0],[9,3,9,0],[10,1,11,1],[11,3,6,0],[12,3,8,0]]};const KIND_COLORS = {"k":"#2f9e44","r":"#0a3570","h":"#f2b600","a":"#0f7dbd","g":"#7ccbee","u":"#d9779b"};const KIND_NAMES = {"k":"けやき坂46 の曲","r":"表題曲、リード曲、選抜曲","h":"ひなた坂46 の曲","a":"全員曲","g":"期別曲","u":"ユニット曲とソロ曲"};
+<div class="stats"><div><b>17</b><span>参加した曲</span></div><div><b>3</b><span>1 列目</span></div><div><b>1</b><span>センター</span></div><div><b>1</b><span>テレビとラジオ</span></div><div><b>93</b><span>ブログ</span></div></div><div class="jumps back"><a href="../members.html#member=%E4%B8%8B%E7%94%B0%E8%A1%A3%E7%8F%A0%E5%AD%A3">全員の在籍の中で見る</a><a href="../formation.html#member=%E4%B8%8B%E7%94%B0%E8%A1%A3%E7%8F%A0%E5%AD%A3">全員の立ち位置と見比べる</a></div><h2>立ち位置</h2><section class="panel"><ul class="formkey dots"><li><i style="--c:#2f9e44"></i>けやき坂46 の曲</li><li><i style="--c:#0a3570"></i>表題曲、リード曲、選抜曲</li><li><i style="--c:#f2b600"></i>ひなた坂46 の曲</li><li><i style="--c:#0f7dbd"></i>全員曲</li><li><i style="--c:#7ccbee"></i>期別曲</li><li><i style="--c:#d9779b"></i>ユニット曲とソロ曲</li><li><i class="c"></i>センター</li></ul><div class="stagemap" id="posmap"></div><p class="posfoot">客席</p><div class="tip" id="postip" hidden></div></section><script>const NAME = "下田衣珠季";const SONGS = [["ジャーマンアイリス","g","2025-05-21"],["空飛ぶ車","g","2025-09-17"],["愛はこっちのものだ 2025","a","2025-09-17"],["Expected value","a","2025-09-17"],["君と生きる","h","2026-01-28"],["好きになるクレッシェンド","g","2026-01-28"],["涙目の太陽","a","2026-01-28"],["Empty","h","2026-05-20"],["円周率","g","2026-05-20"],["風にキンモクセイ","h","2026-09-30"],["それでもいつか","g","2026-09-30"],["クリスマスカウントダウン","a","2026-09-30"],["唇を噛んだこと","h","2027-01-20"]];const POS = {"下田衣珠季":[[0,1,9,0],[1,2,13,0],[2,4,18,0],[3,4,18,0],[4,3,8,0],[5,1,13,0],[6,4,4,0],[7,3,15,0],[8,2,9,0],[9,3,9,0],[10,1,11,1],[11,3,6,0],[12,3,8,0]]};const KIND_COLORS = {"k":"#2f9e44","r":"#0a3570","h":"#f2b600","a":"#0f7dbd","g":"#7ccbee","u":"#d9779b"};const KIND_NAMES = {"k":"けやき坂46 の曲","r":"表題曲、リード曲、選抜曲","h":"ひなた坂46 の曲","a":"全員曲","g":"期別曲","u":"ユニット曲とソロ曲"};
 // 立ち位置は、うしろの列を上、1 列目を下に置き、1 曲を 1 つの点にする。マス目の中は、発売の古い順に左下から並べる
 // 左右のマス目は、列の真ん中（MID）から半人ぶんごとに 1 つである。段の高さは、その人のいちばん多いマス目の点が入るように決める
 const CELLS = 23, MID = (CELLS - 1) / 2, CELL_W = 900 / CELLS, PITCH = 12, COLS = 3, LABEL = 62;
