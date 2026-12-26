@@ -533,12 +533,17 @@ body.list .ev.hide, body.list .fold { display: none; }
 /* 曲のページの、披露した公演の一覧。広い画面では段を分ける */
 .upcoming.cols { columns: 24rem; column-gap: 2rem; }
 /* メンバーごとのページの、年ごとに折りたたんだブログの一覧 */
+.videos { display: grid; gap: 1rem; justify-items: center; }
+.videos h3 { width: 100%; max-width: 60rem; margin: .4rem 0 -.3rem; font-size: .92rem; }
+.videos iframe { width: 100%; max-width: 60rem; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; }
+/* 縦長のショートは、小さい枠を横に並べ、はみ出したぶんは横に送る */
+.videos .shorts { display: flex; gap: .6rem; width: 100%; max-width: 60rem; overflow-x: auto; }
+.videos .shorts iframe { flex: none; width: 11rem; aspect-ratio: 9 / 16; }
 .blogyears details + details { border-top: 1px solid var(--border); }
 .blogyears details[open] { padding-bottom: .6rem; }
 .blogyears summary { cursor: pointer; padding: .45rem 0; font-weight: 700; font-size: .92rem; }
 .blogyears summary:hover { color: var(--accent); }
 .blogyears h3 { margin: 1rem 0 .5rem; padding-top: .9rem; border-top: 1px solid var(--border); font-size: .92rem; }
-.blogyears .hourgrid { max-width: 26rem; }
 .blogyears summary span { margin-left: .7em; font-weight: 400; font-size: .85em; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* 段の先頭の行に線が出ないように、線は行の下に引く */
 .upcoming.cols li { break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--border); }
