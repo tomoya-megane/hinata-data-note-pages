@@ -540,8 +540,17 @@ body.list .ev.hide, body.list .fold { display: none; }
 .videos h3 { width: 100%; max-width: 60rem; margin: .4rem 0 -.3rem; font-size: .92rem; }
 .videos iframe { width: 100%; max-width: 60rem; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; }
 /* 縦長のショートは、小さい枠を横に並べ、はみ出したぶんは横に送る */
-.videos .shorts { display: flex; gap: .6rem; width: 100%; max-width: 60rem; overflow-x: auto; }
-.videos .shorts iframe { flex: none; width: 11rem; aspect-ratio: 9 / 16; }
+.videos h3 { display: flex; align-items: center; gap: .5rem; }
+.videos h3 small { color: var(--muted); font-weight: 400; }
+.videos .step { display: flex; gap: .3rem; margin-left: auto; }
+.videos .step button { width: 2rem; height: 2rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.videos .step button:hover { border-color: var(--accent); color: var(--accent); }
+.videos .row iframe { background: #0f1720; }
+.videos .row { display: flex; gap: .6rem; width: 100%; max-width: 60rem; overflow-x: auto; scroll-snap-type: x mandatory; }
+.videos .row iframe { flex: none; scroll-snap-align: start; }
+.videos .shorts { scroll-snap-type: none; }
+/* 31.64% は 9/16 の 2 乗。列の幅いっぱいの横長の枠と、高さがそろう */
+.videos .shorts iframe { width: max(11rem, 31.64%); aspect-ratio: 9 / 16; }
 .blogyears details + details { border-top: 1px solid var(--border); }
 .blogyears details[open] { padding-bottom: .6rem; }
 .blogyears summary { cursor: pointer; padding: .45rem 0; font-weight: 700; font-size: .92rem; }
