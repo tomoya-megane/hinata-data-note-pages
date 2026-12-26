@@ -359,6 +359,14 @@ body.list .ev.hide, body.list .fold { display: none; }
   .tltrack i { width: 6px; height: 6px; margin-left: -3px; top: calc(50% - 3px); }
   /* 狭い画面では年の文字が重なるので、1 年おきに出す */
   .tlaxis b:nth-child(even) { display: none; }
+  /* 作家の年表は、名前を上の行に出して、年表を行の幅いっぱいに広げる。名前の横に置くと、年表が狭くて点が重なり、長い名前が切れる */
+  #wtl .tlrow, #wtl .tlaxis { grid-template-columns: 1fr var(--n); }
+  /* 名前と年表が 2 行になるので、どの名前の年表かが分かるように、人ごとに薄い線で区切る */
+  #wtl .tlrow { grid-template-rows: auto 1.15rem; height: auto; padding: .25rem 0 .1rem; border-radius: 0; border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+  #wtl .tlname { grid-column: 1 / -1; padding-left: .1rem; line-height: 1.25; }
+  #wtl .tlaxis > span:first-child { display: none; }
+  #wtl .tlgrid { left: 0; }
+  #wtl .tltrack i:not(.multi) { width: 8px; height: 8px; margin-left: -4px; top: calc(50% - 4px); }
 }
 
 /* 立ち位置の図。1 つの点が 1 曲で、うしろの列が上に来る。下に全員ぶんの小さい図を並べる */
