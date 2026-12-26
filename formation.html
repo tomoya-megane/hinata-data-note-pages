@@ -129,7 +129,9 @@ function stage(member, small) {
 function drawStage(member) {
   const map = document.getElementById("posmap");
   map.innerHTML = stage(member, false);
-  map.scrollLeft = (map.scrollWidth - map.clientWidth) / 2;
+  // 図の左には列の見出しがあるので、図全体ではなく真ん中のマスに合わせる
+  const mid = map.querySelector("rect.mid").getBoundingClientRect(), box = map.getBoundingClientRect();
+  map.scrollLeft += mid.left + mid.width / 2 - (box.left + box.width / 2);
 }
 
 ranking("#metric", "byStat", STATS);
