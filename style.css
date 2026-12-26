@@ -370,7 +370,8 @@ body.list .ev.hide, body.list .fold { display: none; }
 .stagemap rect.mid, .mini rect.mid { fill: #dbe4ee; }
 .stagemap text { font-size: 13px; fill: var(--muted); }
 .stagemap circle, .mini circle { stroke: var(--surface); stroke-width: 1; }
-.stagemap circle.c, .mini circle.c { stroke: var(--text); stroke-width: 2; }
+/* センターの曲の点の外に描く輪 */
+.stagemap circle.ring { fill: none; stroke: var(--text); stroke-width: 1.4; pointer-events: none; }
 .stagemap circle:hover { r: 7; }
 /* 客席の向きを示す帯。図と同じ幅にする */
 .posfoot {
