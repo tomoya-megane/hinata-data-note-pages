@@ -97,6 +97,8 @@ h2 { font-size: 1.15rem; margin: 2.5rem 0 .75rem; }
 .view > div:has(.plotly-graph-div) { height: 560px !important; }
 .tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .9rem; }
 .tabs.cats, .tabs.years { flex-wrap: wrap; }
+/* display を指定した行は hidden だけでは消えないので、隠すときの指定を足す */
+.tabs[hidden] { display: none; }
 /* 図の箱の中の小さいボタンの行（年、全員の線の出し入れ）は、同じ大きさにそろえる */
 .tabs.years { margin: .25rem .25rem .6rem; }
 .tabs.lines { margin: .25rem .25rem .2rem; }
@@ -287,6 +289,74 @@ body.list .ev.hide, body.list .fold { display: none; }
 .rank .bar {
   position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); z-index: -1;
   background: color-mix(in srgb, var(--c) 16%, transparent); border-left: 3px solid var(--c); border-radius: 5px;
+}
+
+/* 曲の年表。1 行が 1 曲で、左から曲名、時間の軸、公演日の数。行の順はスクリプトが order で決める */
+.tlpanel { overflow: visible; }
+.tl { position: relative; display: flex; flex-direction: column; --name: 13rem; --n: 2.2rem; }
+.tlrow, .tlaxis { display: grid; grid-template-columns: var(--name) 1fr var(--n); gap: .6rem; align-items: center; }
+.tlrow { height: 1.35rem; border-radius: 6px; }
+.tlrow[hidden] { display: none; }
+.tlrow:hover { background: color-mix(in srgb, var(--c) 9%, transparent); }
+.tlname { font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: .3rem; }
+.tlrow > b { font-size: .78rem; font-weight: 600; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; padding-right: .3rem; }
+.tltrack { position: relative; height: 100%; }
+/* 年の目盛りは、ページを下へ動かしても上に残る */
+.tlaxis { position: sticky; top: 3.25rem; z-index: 2; order: -1; height: 1.6rem; background: var(--surface); border-bottom: 1px solid var(--border); }
+.tlaxis b { position: absolute; top: .2rem; padding-left: .25rem; font-size: .72rem; font-weight: 600; color: var(--muted); }
+/* 年の境の縦線。軸の列と同じ位置に重ねる */
+.tlgrid { position: absolute; top: 0; bottom: 0; left: calc(var(--name) + .6rem); right: calc(var(--n) + .6rem); pointer-events: none; }
+.tlgrid i { position: absolute; top: 0; bottom: 0; border-left: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+.tltrack em, .tlkey em { position: absolute; top: calc(50% - 2px); height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--c) 22%, transparent); }
+.tltrack s, .tlkey s { position: absolute; top: 15%; bottom: 15%; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text); }
+.tltrack i, .tlkey i {
+  position: absolute; top: calc(50% - 4px); width: 8px; height: 8px; margin-left: -4px; border-radius: 50%;
+  background: var(--c); box-shadow: 0 0 0 1px var(--surface);
+}
+.tltrack i:hover { transform: scale(1.6); z-index: 1; }
+/* 在籍の帯。年表と同じ行の作りで、点の代わりに加入から卒業までの帯を描く。在籍中の人の帯は右の端を角のままにする */
+.tltrack .tlbar { top: 22%; bottom: 22%; height: auto; border-radius: 4px; background: var(--c); }
+.tltrack .tlbar.now { border-radius: 4px 0 0 4px; }
+.tlhead { display: flex; align-items: center; gap: .4rem; padding: .8rem 0 .2rem .3rem; font-size: .78rem; font-weight: 700; color: var(--muted); }
+.tlhead i { width: .7rem; height: .7rem; border-radius: 3px; background: var(--c); }
+#roster { --name: 8rem; --n: 3.2rem; }
+.tlcount { height: 7rem; margin: .4rem 0 .2rem; }
+.tlcount:hover { background: none; }
+.tlcount svg { display: block; width: 100%; height: 100%; }
+.tlcount > b { align-self: start; font-size: .95rem; color: var(--text); }
+/* 印の読み方。年表と同じ印を、文字の前に置く */
+.tlkey { list-style: none; display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; margin: 0 0 .6rem; padding: 0; font-size: .78rem; color: var(--muted); --c: var(--accent); }
+.tlkey li { display: flex; align-items: center; gap: .4rem; }
+.tlkey s, .tlkey i, .tlkey em { position: static; margin: 0; }
+.tlkey s { height: .9rem; }
+.tlkey em { width: 1.6rem; }
+.tip {
+  position: fixed; z-index: 20; pointer-events: none; max-width: min(24rem, calc(100vw - 16px)); padding: .4rem .65rem; border-radius: 8px;
+  background: var(--text); color: #fff; font-size: .78rem; line-height: 1.55; box-shadow: var(--shadow);
+}
+@media (max-width: 720px) {
+  .tl { --name: 6.5rem; --n: 1.6rem; }
+  #roster { --name: 6.5rem; --n: 2.8rem; }
+  .tlrow, .tlaxis { gap: .3rem; }
+  .tlgrid { left: calc(var(--name) + .3rem); right: calc(var(--n) + .3rem); }
+  .tltrack i { width: 6px; height: 6px; margin-left: -3px; top: calc(50% - 3px); }
+  /* 狭い画面では年の文字が重なるので、1 年おきに出す */
+  .tlaxis b:nth-child(even) { display: none; }
+}
+
+/* 立ち位置の分布。1 行が 1 つの列で、うしろの列が上に来る。マス目の色の濃さはスクリプトが --v で渡す */
+.pos { display: grid; gap: 3px; max-width: 34rem; }
+.pos div { display: grid; grid-template-columns: 3.2rem repeat(9, 1fr); gap: 3px; align-items: center; }
+.pos span { color: var(--muted); font-size: .78rem; }
+.pos i {
+  aspect-ratio: 1; display: grid; place-items: center; border-radius: 6px; font-style: normal; font-size: .8rem;
+  font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--accent) var(--v), #f4f6f8);
+}
+.pos i.hi { color: var(--on-accent); font-weight: 700; }
+/* 客席の向きを示す帯。マス目と同じ幅にして、列の名前のぶんだけ右へずらす */
+.posfoot {
+  max-width: 34rem; margin: .5rem 0 0; padding: .15rem 0 .15rem 3.2rem; text-align: center; font-size: .78rem; color: var(--muted);
+  border-top: 3px solid var(--border);
 }
 
 /* フォーメーションの表。メンバーが縦、シングルが横で、名前の列は横に動かしても残る */
