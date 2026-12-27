@@ -543,6 +543,8 @@ body.list .ev.hide, body.list .fold { display: none; }
 .upcoming i { font-style: normal; font-weight: 700; font-size: .78em; margin-right: .6em; color: color-mix(in srgb, var(--c) 72%, var(--text)); }
 /* 曲のページの、披露した公演の一覧。広い画面では段を分ける */
 .upcoming.cols { columns: 24rem; column-gap: 2rem; }
+/* 公演のページの、公式サイトとライブレポートへのリンク。会場の名前のあとに並べる */
+.upcoming .out { display: inline-flex; flex-wrap: wrap; gap: 0 .9em; margin-left: .9em; font-size: .85em; }
 /* メンバーごとのページの、年ごとに折りたたんだブログの一覧 */
 .videos { display: grid; gap: 1rem; justify-items: center; }
 .videos h3 { width: 100%; max-width: 60rem; margin: .4rem 0 -.3rem; font-size: .92rem; }
