@@ -495,20 +495,25 @@ body.list .ev.hide, body.list .fold { display: none; }
 .tour { border-collapse: separate; border-spacing: 0; margin-top: .9rem; font-size: .82rem; font-weight: 400; }
 .tour th, .tour td { padding: .35rem .75rem; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--border); }
 .tour th + th, .tour td + td { border-left: 2px solid var(--surface); }
-.tour thead th { background: #e6f3fb; color: var(--muted); font-weight: 600; line-height: 1.45; vertical-align: bottom; }
-.tour thead th:first-child { border-top-left-radius: 8px; }
-.tour thead th:last-child { border-top-right-radius: 8px; }
+.tour thead th { color: var(--muted); font-weight: 600; line-height: 1.45; vertical-align: bottom; }
 /* 「アンコール」などの区分は、始まる曲の上に丸いラベルで出す */
 .tour .sec {
   display: block; width: fit-content; margin: .1rem 0 .2rem; padding: 0 .6em; border-radius: 999px;
   background: var(--accent); color: var(--on-accent); font-size: .68rem; font-style: normal; font-weight: 700; line-height: 1.6;
 }
-/* 日によって曲が入れ替わる行の色。setlist.py の COLORS と数を合わせる。文字が読める淡さにそろえてある */
+/* 公演によって曲が違う行の色。setlist.py の COLORS と数を合わせる。文字が読める淡さにそろえてある */
 .tour td.d1, .swatches i.d1 { background: #fff0b3; }
 .tour td.d2, .swatches i.d2 { background: #cfe9f8; }
 .tour td.d3, .swatches i.d3 { background: #d9f1d6; }
 .tour td.d4, .swatches i.d4 { background: #fddde5; }
 .tour td.d5, .swatches i.d5 { background: #e8e0f8; }
+.tour td.d6, .swatches i.d6 { background: #ffcf9e; }
+.tour td.d7, .swatches i.d7 { background: #a9e6dc; }
+.tour td.d8, .swatches i.d8 { background: #dcec8c; }
+.tour td.d9, .swatches i.d9 { background: #e3c3ab; }
+.tour td.d10, .swatches i.d10 { background: #bcc8f7; }
+.tour td.d11, .swatches i.d11 { background: #f3c2ee; }
+.tour td.d12, .swatches i.d12 { background: #c6c9d6; }
 .tour td.none, .swatches i.none { background: #f1f4f7; }
 /* 表の色の読み方。表と同じ色の四角を、文字の前に置く */
 .formkey.swatches { margin: 0 0 1rem; font-size: .78rem; color: var(--muted); }
